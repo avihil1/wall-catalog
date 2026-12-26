@@ -22,6 +22,9 @@ nav{border-radius:30px;background:#ece8e0;padding:4px;gap:0}
 nav button,#before{border-radius:25px;padding:9px 21px;font-size:16px;white-space:nowrap}
 nav button[aria-pressed=true],#before[aria-pressed=true]{background:var(--ink);color:white}
 #before{border:1px solid #b1ab9f;padding:6px 18px}
+#collection{font-size:15px}
+#collection button{color:#635541;text-decoration:underline;text-underline-offset:4px}
+#collection:not([hidden]):has([aria-expanded=false]) + #choices{grid-template-columns:repeat(4,minmax(0,1fr))}
 #choices{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
 #choices button{display:flex;align-items:center;gap:13px;text-align:right;border:1px solid var(--line);
  padding:5px;border-radius:7px;transition:background .2s}
@@ -63,6 +66,7 @@ dialog button{position:absolute;top:10px;left:10px;border-radius:50%;width:42px;
 <div><small>קטלוג חיפויי קיר  /  קיר הכניסה ושני העמודים</small><h1>מהכניסה למטבח</h1></div>
 <nav aria-label="תצוגה"><button>תמונות</button><button>▶ סרטונים</button><button>כל החיפויים</button></nav>
 </header>
+<div class="row" id="collection"><b>טפטים של מאיירס</b><button aria-controls="choices" aria-expanded="false">הצגת כל 28 הדגמים</button></div>
 <div id="choices" role="group" aria-label="בחירת חיפוי"></div>
 <div class="row" id="bar"><h2 aria-live="polite"></h2><button id="before">הצגת המקור</button></div>
 <main>
@@ -74,13 +78,14 @@ dialog button{position:absolute;top:10px;left:10px;border-radius:50%;width:42px;
 <span id="hint"></span></footer>
 <dialog aria-label="תמונה מוגדלת"><button aria-label="סגירה">×</button><img alt=""></dialog>
 <script>
-const names=['במבוק בהיר','יער בספיה','ערבסק ים','יער ירוק','ווש קרם','במבוק קקאו','ווש חמרה',
+const names=['עלי זהב','משולשי זהב','פרג בחול','משבצות ג׳ינס','פישבון בז׳','הרי חול','גלי מוקה','כחול ג׳ינס',
+ 'במבוק בהיר','יער בספיה','ערבסק ים','יער ירוק','ווש קרם','במבוק קקאו','ווש חמרה',
  'שנהב','אפור פנינה','חול חם','אפור מעושן','אבן גלית','אגוז מעושן','שיש בורדו','אבן שמנת','טרקוטה','פשתן בהיר','ירוק זית','כחול מעושן','זהב שמפניה','מצב קיים']
-const types=[...Array(7).fill('טפט'),...Array(4).fill('פסי זהב'),'אבן אלסטית','דמוי עץ',
+const types=[...Array(15).fill('טפט'),...Array(4).fill('פסי זהב'),'אבן אלסטית','דמוי עץ',
  'אבן אלסטית','בריקים','בריקים','טפט ארוג','טפט ארוג','טפט ארוג','טפט ארוג','']
 const $=s=>document.querySelector(s)
 const video=$('video'),dialog=$('dialog'),choices=$('#choices'),before=$('#before'),modes=[...document.querySelectorAll('nav button')]
-const files=["bamboo","forest","arabesque","wild","wash","cocoa","terra","ivory","pearl","sand","graphite","arcuate","walnut","bulgari","stone","clay","linen","olive","blue","gold","before"]
+const files=["tendril","triangle","poppy","plaid","weave","kori","wave","denim","bamboo","forest","arabesque","wild","wash","cocoa","terra","ivory","pearl","sand","graphite","arcuate","walnut","bulgari","stone","clay","linen","olive","blue","gold","before"]
 function pair(index){
  const box=document.createElement('div')
  box.className='pair'
@@ -102,8 +107,16 @@ function pair(index){
 dialog.onclick=()=>dialog.close()
 let mode=0,selected=0,original=false,position=0,loaded=-1
 const stripes=['דקור סטייל · אפור מעושן עם פסי זהב','https://decorstyle.co.il/products/חיפוי-קיר-שחור-עם-טקסטורה-בשילוב-פסי-זהב-רוחב-10-ס-מ']
-const firstVideo=10
+const firstVideo=18
 const sources=[
+ ['מאיירס · <bdi dir="ltr">VR1546</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-עלים-מתפתלים-בגימור-זהב-מטאלי-על-רק/'],
+ ['מאיירס · <bdi dir="ltr">OM3612</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-גיאומטרי-יוקרתי-במרקם-בד-ארוג-בגוו-2/'],
+ ['מאיירס · <bdi dir="ltr">MF4752</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-פרחי-הפרג-והענפים-הבוטני-בפלטת-גוו/'],
+ ['מאיירס · <bdi dir="ltr">MF4791</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-משבצות-פלאד-כפרי-בגוון-כחול-גינס-וח/'],
+ ['מאיירס · <bdi dir="ltr">UW1119N</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-פישבון-אריגה-אלכסונית-במראה-בד-עשי-5/'],
+ ['מאיירס · <bdi dir="ltr">18285-HTM</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-נוף-הרים-יפני-ומינימליסטי-בגווני-ח/'],
+ ['מאיירס · <bdi dir="ltr">81417-HTM</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-פסים-גליים-בעיצוב-מודרני-זורם-בגוו-4/'],
+ ['מאיירס · <bdi dir="ltr">65726-HTM</bdi>','https://meyers.co.il/shop/כל-הטפטים/טפט-טקסטורה-מעודנת-בגווני-כחול-גינס-תכ/'],
  ['טפטים צביקה · טפט עלי במבוק 4','https://www.tapetim-zvika.co.il/product/טפט-עלי-במבוק-4'],
  ['טפטים צביקה · טפט היער השחור 4','https://www.tapetim-zvika.co.il/product/טפט-היער-השחור-4'],
  ['טפטים צביקה · טפט ארט ערבסק כחול ים','https://www.tapetim-zvika.co.il/product/טפט-ארט-ערבסק-כחול-ים'],
@@ -123,12 +136,24 @@ function title(i){
  const [model,url]=sources[i]
  return label+'<a href="'+url+'" target="_blank" rel="noopener noreferrer">בהשראת <bdi>'+model+'</bdi> ↗</a>'
 }
+const more=$('#collection button')
+more.onclick=()=>{
+ const expand=more.getAttribute('aria-expanded')==='false'
+ more.setAttribute('aria-expanded',expand)
+ if(!expand&&selected>=8){selected=0;original=false}
+ show()
+}
 function show(){
  if(mode===1&&selected<firstVideo)selected=firstVideo
+ $('#collection').hidden=mode!==0
+ if(mode===0&&selected>=8)more.setAttribute('aria-expanded',true)
+ const expanded=more.getAttribute('aria-expanded')==='true'
+ $('#collection b').textContent=expanded?'כל הדגמים':'טפטים של מאיירס'
+ more.textContent=expanded?'רק 8 הטפטים של מאיירס':'הצגת כל 28 הדגמים'
  const active=original?names.length-1:selected
  modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
  ;[...choices.children].forEach((b,i)=>{
-  b.hidden=mode===1&&i<firstVideo
+  b.hidden=mode===1&&i<firstVideo||mode===0&&!expanded&&i>=8
   b.setAttribute('aria-pressed',i===active&&mode!==2)
  })
  $('#photos').hidden=mode!==0
