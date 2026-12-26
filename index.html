@@ -13,6 +13,8 @@ header{padding:clamp(16px,3vh,40px) 0 18px;border-bottom:1px solid var(--line);f
 h1,h2,p,figure{margin:0}
 h1{font:normal clamp(32px,3vw,56px)/1.15 "Times New Roman",serif;letter-spacing:-.03em}
 h2{font-size:1.1em;font-weight:500}
+h2 a{display:inline-block;margin-inline-start:14px;color:#635541;font-size:15px;text-underline-offset:4px}
+@media(max-width:850px){h2 a{display:block;margin:4px 0;font-size:14px}.row button{flex-shrink:0}}
 small,footer,figcaption{color:var(--sub);font-size:15px}
 button{border:0;background:none;cursor:pointer;color:inherit;font:inherit;padding:0}
 button:focus-visible{outline:3px solid #9f522e;outline-offset:3px}
@@ -20,12 +22,12 @@ nav{border-radius:30px;background:#ece8e0;padding:4px;gap:0}
 nav button,#before{border-radius:25px;padding:9px 21px;font-size:16px;white-space:nowrap}
 nav button[aria-pressed=true],#before[aria-pressed=true]{background:var(--ink);color:white}
 #before{border:1px solid #b1ab9f;padding:6px 18px}
-#choices{display:grid;grid-template-columns:repeat(6,1fr);gap:1.1vw;margin:20px 0}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:15px 0}
 #choices button{display:flex;align-items:center;gap:13px;text-align:right;border:1px solid var(--line);
  padding:7px;border-radius:7px;transition:background .2s}
 #choices button:is(:hover,[aria-pressed=true]){background:#efebe1;border-color:#363e36}
 #choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
-#choices i{width:32%;height:clamp(44px,6vh,70px);border-radius:4px;background-size:540% auto;
+#choices i{width:32%;height:clamp(40px,5vh,52px);border-radius:4px;background-size:540% auto;
  background-position:85% 59%;box-shadow:inset 0 0 0 1px #0001}
 #choices b{display:block;font-size:clamp(16px,1.3vw,21px);font-weight:500}
 .row{margin:12px 0}
@@ -52,8 +54,8 @@ dialog button{position:absolute;top:10px;left:10px;border-radius:50%;width:42px;
 }
 @media(max-width:650px){
  header{display:block}nav{margin-top:14px}nav button{flex:1}
- .pair{grid-template-columns:1fr;gap:12px}#choices{grid-template-columns:repeat(3,1fr);margin:14px 0}
- #choices small{display:none}#choices b{font-size:14px}#choices i{height:35px}
+ .pair{grid-template-columns:1fr;gap:12px}#choices{grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0}
+ #choices small{display:none}#choices b{font-size:13px;line-height:1.15}#choices i{height:35px}
  #choices button{padding:4px}h2{font-size:16px}.row{gap:5px}footer,figcaption{font-size:14px}
 }
 </style>
@@ -68,15 +70,15 @@ dialog button{position:absolute;top:10px;left:10px;border-radius:50%;width:42px;
 <video controls playsinline preload="metadata" hidden aria-label="סיור בבית"></video>
 <div id="all" hidden></div>
 </main>
-<footer><a href="https://github.com/avihil1/wall-catalog/releases/latest/download/catalog.html">הורדת הקטלוג לצפייה ללא אינטרנט</a><span>הדמיה להתרשמות בלבד. הגוון, גודל הבריקים וקווי החיבור עשויים להשתנות בביצוע.</span>
+<footer><a href="https://github.com/avihil1/wall-catalog/releases/latest/download/catalog.html">הורדת הקטלוג לצפייה ללא אינטרנט</a><span>הדמיה להתרשמות בלבד. הדגמים משמשים להשראה. הגוון, התבליט והמידות עשויים להשתנות בביצוע.</span>
 <span id="hint"></span></footer>
 <dialog aria-label="תמונה מוגדלת"><button aria-label="סגירה">×</button><img alt=""></dialog>
 <script>
-const names=['אבן שמנת','טרקוטה','פשתן בהיר','ירוק זית','כחול מעושן','זהב שמפניה','מצב קיים']
-const types=['בריקים','בריקים','טפט ארוג','טפט ארוג','טפט ארוג','טפט ארוג','']
+const names=['אבן גלית','אגוז מעושן','אפור וזהב','שיש בורדו','אבן שמנת','טרקוטה','פשתן בהיר','ירוק זית','כחול מעושן','זהב שמפניה','מצב קיים']
+const types=['אבן אלסטית','דמוי עץ','פסי זהב','אבן אלסטית','בריקים','בריקים','טפט ארוג','טפט ארוג','טפט ארוג','טפט ארוג','']
 const $=s=>document.querySelector(s)
 const video=$('video'),dialog=$('dialog'),choices=$('#choices'),before=$('#before'),modes=[...document.querySelectorAll('nav button')]
-const files=["stone","clay","linen","olive","blue","gold","before"]
+const files=["arcuate","walnut","graphite","bulgari","stone","clay","linen","olive","blue","gold","before"]
 function pair(index){
  const box=document.createElement('div')
  box.className='pair'
@@ -96,7 +98,19 @@ function pair(index){
  return box
 }
 dialog.onclick=()=>dialog.close()
-let mode=0,selected=5,original=false,position=0,loaded=-1
+let mode=0,selected=0,original=false,position=0,loaded=-1
+const sources=[
+ ['Porte · Arcuate Rock','https://porte.co.il/product/arcuate-rock/'],
+ ['דקור סטייל · אגוז מעושן מחורץ','https://decorstyle.co.il/products/חיפוי-קיר-מחורץ-דמוי-עץ-בגוון-אגוז-עם-טקסטורה-רוחב-12-ס-מ'],
+ ['דקור סטייל · אפור מעושן עם פסי זהב','https://decorstyle.co.il/products/חיפוי-קיר-שחור-עם-טקסטורה-בשילוב-פסי-זהב-רוחב-10-ס-מ'],
+ ['Porte · Bulgari Marble Pilar','https://porte.co.il/product/bulgaria-marble-pillar/']
+]
+function title(i){
+ const label=types[i]?types[i]+' · '+names[i]:names[i]
+ if(!sources[i])return label
+ const [model,url]=sources[i]
+ return label+'<a href="'+url+'" target="_blank" rel="noopener noreferrer">בהשראת <bdi>'+model+'</bdi> ↗</a>'
+}
 function show(){
  const active=original?names.length-1:selected
  modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
@@ -108,7 +122,7 @@ function show(){
  before.hidden=mode!==0
  before.setAttribute('aria-pressed',original)
  before.textContent=original?'חזרה להדמיה':'הצגת המקור'
- $('h2').textContent=original?'מצב קיים':types[selected]+'  ·  '+names[selected]
+ $('#bar h2').innerHTML=title(active)
  $('#hint').textContent=mode===1?'החלפת חיפוי שומרת על הזמן בסרטון':'לחצו על תמונה להגדלה'
  if(mode!==1)video.pause()
  if(mode===0)$('#photos').replaceChildren(pair(active))
@@ -126,7 +140,7 @@ function show(){
  if(mode===2&&!$('#all').children.length){
   names.forEach((name,i)=>{
    const section=document.createElement('article')
-   section.innerHTML='<div class="row"><h2>'+(types[i]?types[i]+' · ':'')+name+'</h2></div>'
+   section.innerHTML='<div class="row"><h2>'+title(i)+'</h2></div>'
    if(i<names.length-1){
     const play=document.createElement('button')
     play.textContent='▶  צפייה בסרטון'
