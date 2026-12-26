@@ -22,12 +22,12 @@ nav{border-radius:30px;background:#ece8e0;padding:4px;gap:0}
 nav button,#before{border-radius:25px;padding:9px 21px;font-size:16px;white-space:nowrap}
 nav button[aria-pressed=true],#before[aria-pressed=true]{background:var(--ink);color:white}
 #before{border:1px solid #b1ab9f;padding:6px 18px}
-#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:15px 0}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
 #choices button{display:flex;align-items:center;gap:13px;text-align:right;border:1px solid var(--line);
- padding:7px;border-radius:7px;transition:background .2s}
+ padding:5px;border-radius:7px;transition:background .2s}
 #choices button:is(:hover,[aria-pressed=true]){background:#efebe1;border-color:#363e36}
 #choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
-#choices i{width:32%;height:clamp(40px,5vh,52px);border-radius:4px;background-size:540% auto;
+#choices i{width:32%;height:42px;border-radius:4px;background-size:540% auto;
  background-position:85% 59%;box-shadow:inset 0 0 0 1px #0001}
 #choices b{display:block;font-size:clamp(16px,1.3vw,21px);font-weight:500}
 .row{margin:12px 0}
@@ -54,14 +54,14 @@ dialog button{position:absolute;top:10px;left:10px;border-radius:50%;width:42px;
 }
 @media(max-width:650px){
  header{display:block}nav{margin-top:14px}nav button{flex:1}
- .pair{grid-template-columns:1fr;gap:12px}#choices{grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0}
- #choices small{display:none}#choices b{font-size:13px;line-height:1.15}#choices i{height:35px}
+ .pair{grid-template-columns:1fr;gap:12px}#choices{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+ #choices small{display:none}#choices b{font-size:13px;line-height:1.15}#choices i{height:26px}
  #choices button{padding:4px}h2{font-size:16px}.row{gap:5px}footer,figcaption{font-size:14px}
 }
 </style>
 <header>
 <div><small>קטלוג חיפויי קיר  /  קיר הכניסה ושני העמודים</small><h1>מהכניסה למטבח</h1></div>
-<nav aria-label="תצוגה"><button>תמונות</button><button>▶ סרטון</button><button>כל החיפויים</button></nav>
+<nav aria-label="תצוגה"><button>תמונות</button><button>▶ סרטונים</button><button>כל החיפויים</button></nav>
 </header>
 <div id="choices" role="group" aria-label="בחירת חיפוי"></div>
 <div class="row" id="bar"><h2 aria-live="polite"></h2><button id="before">הצגת המקור</button></div>
@@ -74,11 +74,13 @@ dialog button{position:absolute;top:10px;left:10px;border-radius:50%;width:42px;
 <span id="hint"></span></footer>
 <dialog aria-label="תמונה מוגדלת"><button aria-label="סגירה">×</button><img alt=""></dialog>
 <script>
-const names=['אבן גלית','אגוז מעושן','אפור וזהב','שיש בורדו','אבן שמנת','טרקוטה','פשתן בהיר','ירוק זית','כחול מעושן','זהב שמפניה','מצב קיים']
-const types=['אבן אלסטית','דמוי עץ','פסי זהב','אבן אלסטית','בריקים','בריקים','טפט ארוג','טפט ארוג','טפט ארוג','טפט ארוג','']
+const names=['במבוק בהיר','יער בספיה','ערבסק ים','יער ירוק','ווש קרם','במבוק קקאו','ווש חמרה',
+ 'שנהב','אפור פנינה','חול חם','אפור מעושן','אבן גלית','אגוז מעושן','שיש בורדו','אבן שמנת','טרקוטה','פשתן בהיר','ירוק זית','כחול מעושן','זהב שמפניה','מצב קיים']
+const types=[...Array(7).fill('טפט'),...Array(4).fill('פסי זהב'),'אבן אלסטית','דמוי עץ',
+ 'אבן אלסטית','בריקים','בריקים','טפט ארוג','טפט ארוג','טפט ארוג','טפט ארוג','']
 const $=s=>document.querySelector(s)
 const video=$('video'),dialog=$('dialog'),choices=$('#choices'),before=$('#before'),modes=[...document.querySelectorAll('nav button')]
-const files=["arcuate","walnut","graphite","bulgari","stone","clay","linen","olive","blue","gold","before"]
+const files=["bamboo","forest","arabesque","wild","wash","cocoa","terra","ivory","pearl","sand","graphite","arcuate","walnut","bulgari","stone","clay","linen","olive","blue","gold","before"]
 function pair(index){
  const box=document.createElement('div')
  box.className='pair'
@@ -99,22 +101,36 @@ function pair(index){
 }
 dialog.onclick=()=>dialog.close()
 let mode=0,selected=0,original=false,position=0,loaded=-1
+const stripes=['דקור סטייל · אפור מעושן עם פסי זהב','https://decorstyle.co.il/products/חיפוי-קיר-שחור-עם-טקסטורה-בשילוב-פסי-זהב-רוחב-10-ס-מ']
+const firstVideo=10
 const sources=[
+ ['טפטים צביקה · טפט עלי במבוק 4','https://www.tapetim-zvika.co.il/product/טפט-עלי-במבוק-4'],
+ ['טפטים צביקה · טפט היער השחור 4','https://www.tapetim-zvika.co.il/product/טפט-היער-השחור-4'],
+ ['טפטים צביקה · טפט ארט ערבסק כחול ים','https://www.tapetim-zvika.co.il/product/טפט-ארט-ערבסק-כחול-ים'],
+ ['טפטים צביקה · טפט ווילד פורסט ירוק','https://www.tapetim-zvika.co.il/product/טפט-ווילד-פורסט-ירוק'],
+ ['טפטים צביקה · טפט ווש לנדס קרם','https://www.tapetim-zvika.co.il/product/טפט-ווש-לנדס-קרם'],
+ ['טפטים צביקה · טפט עלי במבוק 1','https://www.tapetim-zvika.co.il/product/טפט-עלי-במבוק-1'],
+ ['טפטים צביקה · טפט ווש מוד טרקוטה','https://www.tapetim-zvika.co.il/product/טפט-ווש-מוד-טרקוטה'],
+ stripes,stripes,stripes,stripes,
  ['Porte · Arcuate Rock','https://porte.co.il/product/arcuate-rock/'],
  ['דקור סטייל · אגוז מעושן מחורץ','https://decorstyle.co.il/products/חיפוי-קיר-מחורץ-דמוי-עץ-בגוון-אגוז-עם-טקסטורה-רוחב-12-ס-מ'],
- ['דקור סטייל · אפור מעושן עם פסי זהב','https://decorstyle.co.il/products/חיפוי-קיר-שחור-עם-טקסטורה-בשילוב-פסי-זהב-רוחב-10-ס-מ'],
  ['Porte · Bulgari Marble Pilar','https://porte.co.il/product/bulgaria-marble-pillar/']
 ]
 function title(i){
- const label=types[i]?types[i]+' · '+names[i]:names[i]
+ const variant=sources[i]===stripes&&i<firstVideo?' · הדמיית גוון':''
+ const label=types[i]?types[i]+' · '+names[i]+variant:names[i]
  if(!sources[i])return label
  const [model,url]=sources[i]
  return label+'<a href="'+url+'" target="_blank" rel="noopener noreferrer">בהשראת <bdi>'+model+'</bdi> ↗</a>'
 }
 function show(){
+ if(mode===1&&selected<firstVideo)selected=firstVideo
  const active=original?names.length-1:selected
  modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
- ;[...choices.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===active&&mode!==2))
+ ;[...choices.children].forEach((b,i)=>{
+  b.hidden=mode===1&&i<firstVideo
+  b.setAttribute('aria-pressed',i===active&&mode!==2)
+ })
  $('#photos').hidden=mode!==0
  video.hidden=mode!==1
  $('#all').hidden=mode!==2
@@ -141,7 +157,7 @@ function show(){
   names.forEach((name,i)=>{
    const section=document.createElement('article')
    section.innerHTML='<div class="row"><h2>'+title(i)+'</h2></div>'
-   if(i<names.length-1){
+   if(i>=firstVideo&&i<names.length-1){
     const play=document.createElement('button')
     play.textContent='▶  צפייה בסרטון'
     play.onclick=()=>{selected=i;mode=1;show();window.scrollTo(0,0);video.play().catch(()=>{})}
